@@ -225,6 +225,27 @@ Property | Description
 `batteryCharging` | A boolean (true/false) value, telling whether the device is currently charging its battery. If there's no battery, or the device doesn't support this property, the value will be `false`.
 `batteryPercent` | The percentage of battery life left, as a fractional value between `0.0` (0%) and `1.0` (100%). If there's no battery, or the device doesn't support this property, the value will be `NaN` (not-a-number). You can use [isNaN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/isNaN) to check this.
 `batterySeconds` | The remaining battery time, in seconds. If the device is charging, there's no battery, or the device doesn't support this property, the value will be 0 or negative.
+`powerMenuEnabled` | **Android only.** A boolean (true/false) value, telling whether Pegasus's power menu service is turned on in Android's Accessibility settings. It is checked again whenever Pegasus returns to the foreground. On other platforms, the value is always `false`.
+
+Method | Description
+-------|------------
+`openPowerMenu()` | **Android only.** Opens Android's own power menu (Power off / Restart), the same one shown when holding the power button, and returns `true`. If the power menu service is off, it opens Android's Accessibility settings instead (on Android 13 and newer, directly at Pegasus's entry) and returns `false`. On other platforms, it does nothing and returns `false`.
+
+!!! info "Power menu on Android"
+    Regular Android apps can't power off or restart the device themselves. Instead, Pegasus provides an optional accessibility service that can open the system power menu, where the user makes the choice. The service is off by default, and the user has to turn it on once in Android's Accessibility settings. It doesn't receive any accessibility events or read any screen content.
+
+    Example:
+
+    ```qml
+    Text {
+        text: api.device.powerMenuEnabled ? "Power" : "Power (set up)"
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: api.device.openPowerMenu()
+        }
+    }
+    ```
 
 !!! info "Battery update rate"
     Battery information is updated in a slow rate, to reduce power consumption. Your theme should probably not depend on the values, but you can use them for informational purposes.
